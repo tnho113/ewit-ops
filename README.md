@@ -4,7 +4,9 @@ Giao diện web nội bộ của E-WIT, chạy bằng GitHub Pages ở ops.mlwit
 
 | Đường dẫn | Việc | Máy chủ |
 |---|---|---|
-| `/create/` | Khâu 1 · Mở lớp (2.0) | Apps Script của file EWIT CLASSES (admin@) |
+| `/newclass/` | Khâu 1 · Mở lớp (2.0) | Apps Script của file EWIT CLASSES (admin@) |
+
+`/create/` là địa chỉ cũ, tự chuyển sang `/newclass/`.
 
 Các khâu sau thêm thư mục mới, không sửa thư mục của khâu khác.
 

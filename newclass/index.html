@@ -76,6 +76,16 @@ summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:12px;
 header .lg{flex:1;color:inherit;text-decoration:none}header .lg b{flex:none}header .lg span{font-size:inherit}header .lg i{font:600 14px/1.3 'Be Vietnam Pro',sans-serif;letter-spacing:0;color:inherit}
 .hop .lg{color:var(--chinh);justify-content:center;padding-bottom:4px}.hop .lg img{height:56px}.hop .lg b{font-size:26px}
 @media(max-width:720px){header .lg img{height:32px}header .lg b{font-size:19px}}
+/* Thẻ lớp gọn: 1 dòng trên máy tính, 2 dòng trên điện thoại */
+#ds{gap:8px}.the.lop{padding:7px 8px 7px 16px}
+.g1{display:grid;grid-template-columns:minmax(0,1fr) 208px 142px 104px 162px;gap:0 12px;align-items:center}
+.g1 .ten{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.g1 .gio{white-space:nowrap}.g1 .gn{justify-self:start;white-space:nowrap}.g1 button.gn{min-height:36px;padding:3px 12px}
+.g1 .tt{justify-self:start}.g1 .viec{display:flex;gap:6px;margin:0;justify-content:flex-end;flex-wrap:nowrap}.g1 .viec button{min-height:40px;padding:4px 13px;font-size:15px;white-space:nowrap}
+.the>.nho{margin:2px 0 4px}.the .ctl:not([hidden]),.the .gnk:not([hidden]){margin:10px 8px 8px 0}
+@media(max-width:920px){.the.lop{padding:6px 6px 9px 14px}.g1{grid-template:"ten ten viec" auto "gio tt gn" auto/minmax(0,1fr) auto auto;gap:4px 8px}
+.g1 .ten{grid-area:ten}.g1 .viec{grid-area:viec;margin:0}.g1 .gio{grid-area:gio;font-size:15px}.g1 .tt{grid-area:tt;font-size:12.5px;padding:2px 9px}.g1 .gn{grid-area:gn;justify-self:end;font-size:13px;padding:2px 10px;margin-right:4px}
+.g1 .viec button{min-height:44px}.g1 .viec [data-mo]{font-size:0;width:44px;padding:0}.g1 .viec [data-mo]::before{content:"▾";font-size:20px;line-height:1}.g1 .viec [data-mo][aria-expanded=true]::before{content:"▴"}}
+@media(max-width:560px){.g1 .tt.ACTIVE{display:none}}
 </style>
 </head>
 <body>
@@ -201,6 +211,11 @@ function vao(r) {
   cu = $('lLl').value; var loai = {}; D.loai.forEach(function (x) { loai[x] = 1; }); r.lop.forEach(function (l) { if (l.ll) loai[l.ll] = 1; }); $('lLl').innerHTML = '<option value="">Mọi loại lớp</option>' + Object.keys(loai).map(function (h) { return '<option>' + an(h) + '</option>'; }).join(''); if (loai[cu]) $('lLl').value = cu;
   ve(r.moi); man('mDs'); var tm = document.querySelector('.the.moi'); if (tm) tm.scrollIntoView({ block: 'center' });
 }
+/* 2,3,4,5,6 -> T2–T6; ngày rời thì liệt kê */
+function thuGon(s) {
+  var a = String(s || '').match(/CN|[2-7]/g) || [], n = a.map(function (x) { return x === 'CN' ? 8 : +x; }), lien = n.length > 2 && n.every(function (x, i) { return !i || x === n[i - 1] + 1; }), t = function (x) { return x === 8 ? 'CN' : 'T' + x; };
+  return lien ? t(n[0]) + '–' + t(n[n.length - 1]) : n.map(t).join(', ');
+}
 function cho(l) { return !l.gn && l.tt !== 'COMPLETED' && l.tt !== 'CANCELLED'; }
 function veGn() {
   $('gnDs').innerHTML = D.lop.filter(cho).map(function (l) { return '<div data-ma="' + an(l.ma) + '"><div class="hang"><div class="ten"><b>' + an(l.ma) + '</b> ' + an(l.ten) + '<p class="nho">' + an(l.ll || 'Chưa có loại lớp') + ' · ' + an(l.ht) + ' · loại này thường ' + an((l.ht === 'Offline' ? 'Tính công' : D.thuong[l.ll] || 'chưa rõ').toLowerCase()) + '</p></div><div class="nut"><button data-gn="Tính công">Tính công</button><button data-gn="Chỉ phụng sự">Chỉ phụng sự</button></div></div><details class="ld"><summary>Thêm lý do</summary><input maxlength="200" aria-label="Lý do" placeholder="Ví dụ: người đứng lớp có chuyên môn cao"></details></div>'; }).join('') || '<div>Không còn lớp nào chờ chọn.</div>';
@@ -214,14 +229,14 @@ function ve(moi) {
   $('dem').textContent = ds.length + ' lớp đang hiện, trong ' + D.lop.length + ' lớp bạn được xem';
   var soLoc = ['lHe', 'lLl', 'lGn', 'lHt'].filter(function (i) { return $(i).value; }).length + ($('lTt').value !== 'chay' ? 1 : 0); $('locSo').textContent = soLoc ? 'Bộ lọc · đang dùng ' + soLoc : 'Bộ lọc';
   $('ds').innerHTML = ds.map(function (l) {
-    var gn = l.gn || (cho(l) ? 'chờ chọn' : 'chưa ghi'), the = '<span class="gn ' + (l.gn === 'Tính công' ? 'cong' : l.gn || !cho(l) ? 'ps' : 'cho') + '">Đứng lớp: ' + an(gn) + '</span>';
-    if (D.duyet) the = '<button class="gn ' + (l.gn === 'Tính công' ? 'cong' : l.gn || !cho(l) ? 'ps' : 'cho') + '" data-gnma="' + an(l.ma) + '" aria-expanded="false">Đứng lớp: ' + an(gn) + '</button>';
-    var ct = [['Hệ lớp', l.he], ['Loại lớp', l.ll], ['Hình thức', l.ht + ' · ' + (CD[l.cd] || l.cd)], ['Bắt đầu', ngay(l.tu)], ['Kết thúc', ngay(l.den) || 'Chưa có'], ['Zoom', l.zoom ? l.zoom + ' · ' + l.acc : l.acc && 'Chưa có phòng · ' + l.acc], ['Địa điểm', l.dd], ['Phụ trách', l.pt], ['Ghi chú', l.gc]].filter(function (x) { return x[1]; }).map(function (x) { return '<dt>' + x[0] + '</dt><dd>' + an(x[1]) + '</dd>'; }).join('');
-    return '<article class="the' + (l.ma === moi ? ' lop moi' : ' lop') + '" data-the="' + an(l.ma) + '"><div class="hang"><div class="ten"><b>' + an(l.ma) + '</b> ' + an(l.ten) + '</div><span class="tt ' + an(l.tt.split(' ')[0]) + '">' + an(TT[l.tt] || l.tt) + '</span></div>' +
-      '<div class="hang"><div>' + thuChu(l.thu) + ' · ' + an(l.bd) + '–' + an(l.kt) + '</div></div>' + (l.doi ? '<div class="nho">Từ ' + ngay(l.doi.tu) + ': ' + thuChu(l.doi.thu) + ' · ' + an(l.doi.bd) + '–' + an(l.doi.kt) + '</div>' : '') + (l.gnSap ? '<div class="nho">Từ ' + ngay(l.gnSap.tu) + ' người đứng lớp: ' + an(l.gnSap.gn) + '</div>' : '') +
+    var gn = l.gn || (cho(l) ? 'Chờ chọn' : 'Chưa ghi'), lopGn = 'class="gn ' + (l.gn === 'Tính công' ? 'cong' : l.gn || !cho(l) ? 'ps' : 'cho') + '" title="Người đứng lớp: ' + an(gn) + '" aria-label="Người đứng lớp: ' + an(gn) + '"';
+    var the = D.duyet ? '<button ' + lopGn + ' data-gnma="' + an(l.ma) + '" aria-expanded="false">' + an(gn) + '</button>' : '<span ' + lopGn + '>' + an(gn) + '</span>';
+    var ct = [['Tên lớp', l.ten], ['Người đứng lớp', gn], ['Trạng thái', TT[l.tt] || l.tt], ['Hệ lớp', l.he], ['Loại lớp', l.ll], ['Hình thức', [l.ht, CD[l.cd] || l.cd].filter(Boolean).join(' · ')], ['Bắt đầu', ngay(l.tu)], ['Kết thúc', ngay(l.den) || 'Chưa có'], ['Zoom', l.zoom ? l.zoom + ' · ' + l.acc : l.acc && 'Chưa có phòng · ' + l.acc], ['Địa điểm', l.dd], ['Phụ trách', l.pt], ['Ghi chú', l.gc]].filter(function (x) { return x[1]; }).map(function (x) { return '<dt>' + x[0] + '</dt><dd>' + an(x[1]) + '</dd>'; }).join('');
+    return '<article class="the' + (l.ma === moi ? ' lop moi' : ' lop') + '" data-the="' + an(l.ma) + '"><div class="g1"><div class="ten" title="' + an(l.ten) + '"><b>' + an(l.ma) + '</b> ' + an(l.ten) + '</div><div class="gio">' + thuGon(l.thu) + ' · ' + an(l.bd) + '–' + an(l.kt) + '</div>' + the + '<span class="tt ' + an(l.tt.split(' ')[0]) + '">' + an(TT[l.tt] || l.tt) + '</span>' +
+      '<div class="viec">' + (l.sua ? '<button data-sua="' + an(l.ma) + '" aria-label="Sửa lớp ' + an(l.ma) + '">Sửa</button>' : '') + '<button data-mo="' + an(l.ma) + '" aria-expanded="false">Xem thêm</button></div></div>' + (l.doi ? '<div class="nho">Từ ' + ngay(l.doi.tu) + ': ' + thuChu(l.doi.thu) + ' · ' + an(l.doi.bd) + '–' + an(l.doi.kt) + '</div>' : '') + (l.gnSap ? '<div class="nho">Từ ' + ngay(l.gnSap.tu) + ' người đứng lớp: ' + an(l.gnSap.gn) + '</div>' : '') +
       (l.ht !== 'Offline' && !l.zoom ? '<div class="hang" style="justify-content:flex-start"><span class="gn cho">Chưa có phòng Zoom</span>' + (l.sua && D.tkTu[l.acc] ? '<button data-tao="' + an(l.ma) + '" style="min-height:38px;padding:3px 13px;font-size:14px">Tạo lại</button>' : '') + '</div>' : '') +
       (l.tt === 'NOT START' && l.tu && l.tu <= D.homNay ? '<div class="nho">Đã tới ngày học, cần đổi trạng thái thành Đang học.</div>' : '') +
-      '<div class="hang duoi">' + the + '<div class="viec">' + (l.sua ? '<button data-sua="' + an(l.ma) + '">Sửa</button>' : '') + '<button data-mo="' + an(l.ma) + '" aria-expanded="false">Xem thêm</button></div></div><div class="gnk" hidden></div>' +
+      '<div class="gnk" hidden></div>' +
       '<div class="ctl" hidden><dl class="tom">' + ct + '</dl><button data-ls="' + an(l.ma) + '" style="margin-top:12px">Lịch sử sửa</button>' + (l.sua && l.zoom && D.tkTu[l.acc] ? ' <button data-lk="' + an(l.ma) + '" style="margin-top:12px">Sao chép link vào phòng</button><div class="lk" hidden></div>' : '') + '</div></article>';
   }).join('') || '<div class="khoi">Không có lớp nào khớp bộ lọc.</div>';
 }
@@ -303,7 +318,7 @@ function hienXem(r) {
     $('luu').textContent = 'Lưu thay đổi'; canhBao(r.canhBao); man('mXem'); return;
   }
   $('luu').textContent = 'Mở lớp'; var l = r.lop, c = D.ct.filter(function (x) { return x.id === l.ct; })[0];
-  $('tom').innerHTML = [['Mã lớp', l.ma], ['Tên lớp', l.ten], ['Chương trình', c.ten + ' (' + c.he + ')'], ['Loại lớp', l.ll], ['Người đứng lớp', l.gn || 'Chờ BTC chọn tính công hay phụng sự'], ['Hình thức', l.ht + ' · ' + (CD[l.cd] || l.cd)], ['Bắt đầu', ngay(l.tu)], ['Kết thúc', ngay(l.den) || 'Chưa có'], ['Giờ học', l.bd + '–' + l.kt], ['Ngày học', thuChu(l.thu)],
+  $('tom').innerHTML = [['Mã lớp', l.ma], ['Tên lớp', l.ten], ['Chương trình', c.ten + ' (' + c.he + ')'], ['Loại lớp', l.ll], ['Người đứng lớp', l.gn || 'Chờ BTC chọn tính công hay phụng sự'], ['Hình thức', [l.ht, CD[l.cd] || l.cd].filter(Boolean).join(' · ')], ['Bắt đầu', ngay(l.tu)], ['Kết thúc', ngay(l.den) || 'Chưa có'], ['Giờ học', l.bd + '–' + l.kt], ['Ngày học', thuChu(l.thu)],
     ['Zoom', l.taoPhong ? 'Máy sẽ tạo phòng mới · ' + l.acc : l.zoom && l.zoom + ' · ' + l.acc], ['Địa điểm', l.dd], ['Trạng thái', TT[l.tt] + ' (' + l.tt + ')'], ['Người phụ trách', l.pt], ['Ghi chú', l.gc]].filter(function (x) { return x[1]; }).map(function (x) { return '<dt>' + x[0] + '</dt><dd>' + an(x[1]) + '</dd>'; }).join('');
   canhBao(r.canhBao); man('mXem');
 }

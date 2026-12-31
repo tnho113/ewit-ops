@@ -366,6 +366,16 @@ function layLink(b) {
   });
 }
 $('lsVe').onclick = function () { bao(''); man('mDs'); };
+/* Điện thoại hay giữ trang cũ: lúc mở trang và lúc quay lại trang, so số bản với máy chủ, khác thì tải lại. Mỗi bản chỉ tải lại một lần, không tải lại khi đang nhập form. Đổi giao diện thì đổi BAN */
+var BAN = '2026-12-31.4';
+function xemBan() {
+  fetch(location.pathname, { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) {
+    var m = /var BAN = '([^']+)'/.exec(t), da = ''; if (!m || m[1] === BAN || $('mDs').hidden) return;
+    try { da = sessionStorage.getItem('ewit_ban') || ''; if (da === m[1]) return; sessionStorage.setItem('ewit_ban', m[1]); } catch (e) { return; }
+    location.replace(location.pathname + '?b=' + encodeURIComponent(m[1]));
+  }).catch(function () { });
+}
+setTimeout(xemBan, 4000); document.addEventListener('visibilitychange', function () { if (!document.hidden) xemBan(); });
 /* Sau khi lưu, mở lại chi tiết lớp vừa đổi */
 function moLai(ma) { var t = document.querySelector('[data-the="' + ma + '"]'); if (t && !t.classList.contains('mo')) moLopCt(t); }
 /* Mỗi lúc mở một lớp */
